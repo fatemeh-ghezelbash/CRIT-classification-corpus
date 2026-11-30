@@ -1,0 +1,12 @@
+input/
+themes/
+output/
+data/cities500.txt
+data/*.zip
+*PRIVE*
+*.ipynb
+.ipynb_checkpoints/
+.venv/
+__pycache__/
+.DS_Store
+*.zip

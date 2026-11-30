@@ -1,0 +1,185 @@
+{
+  "processing": {
+    "input_directory": "input",
+    "output_directory": "output",
+    "recursive": false,
+    "extensions": [
+      ".txt",
+      ".tsv"
+    ],
+    "encoding": "utf-8-sig",
+    "max_window_chars": 700,
+    "txt_window_overlap_chars": 90
+  },
+  "detection": {
+    "engine": "hybrid",
+    "models": [
+      "gliner-community/gliner_xxl-v2.5"
+    ],
+    "device": "auto",
+    "threshold": 0.35,
+    "labels": [
+      "person",
+      "company",
+      "organization",
+      "city",
+      "country",
+      "location",
+      "street address",
+      "postal address",
+      "phone number",
+      "email address",
+      "date of birth",
+      "government identification number",
+      "bank account"
+    ],
+    "label_map": {
+      "person": "person",
+      "company": "organization",
+      "organization": "organization",
+      "city": "location",
+      "country": "location",
+      "location": "location",
+      "street address": "address",
+      "postal address": "address",
+      "phone number": "phone",
+      "email address": "email",
+      "date of birth": "birth_date",
+      "government identification number": "government_id",
+      "bank account": "bank_account"
+    },
+    "regex_patterns": [
+      {
+        "label": "email",
+        "regex": "(?<![\\w.+-])[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}(?![\\w-])",
+        "flags": "IGNORECASE"
+      },
+      {
+        "label": "phone",
+        "regex": "(?<![\\w.])(?:\\+33[ .-]?[1-9](?:[ .-]?\\d{2}){4}|0[1-9](?:[ .-]?\\d{2}){4}|\\+[1-9]\\d{0,2}(?:[ .-]?\\d{2,4}){3,5})(?![\\w.])"
+      },
+      {
+        "label": "bank_account",
+        "regex": "\\b[A-Z]{2}\\d{2}(?:[ -]?[A-Z0-9]){11,30}\\b",
+        "flags": "IGNORECASE",
+        "validator": "iban"
+      }
+    ],
+    "literal_terms": [],
+    "propagate_metadata_code_to_text": true,
+    "detect_txt_speaker_prefixes": true,
+    "dtype": "fp32"
+  },
+  "privacy": {
+    "default_entity_action": "review",
+    "review_replacement": "[REVIEW_{LABEL}]",
+    "entity_rules": {
+      "person": {
+        "action": "pseudonymize",
+        "group": "PERSON"
+      },
+      "speaker": {
+        "action": "pseudonymize",
+        "group": "PERSON"
+      },
+      "email": {
+        "action": "mask",
+        "replacement": "[EMAIL]"
+      },
+      "phone": {
+        "action": "mask",
+        "replacement": "[PHONE]"
+      },
+      "address": {
+        "action": "mask",
+        "replacement": "[ADDRESS]"
+      },
+      "birth_date": {
+        "action": "mask",
+        "replacement": "[BIRTH_DATE]"
+      },
+      "government_id": {
+        "action": "mask",
+        "replacement": "[GOVERNMENT_ID]"
+      },
+      "bank_account": {
+        "action": "mask",
+        "replacement": "[BANK_ACCOUNT]"
+      },
+      "location": {
+        "action": "review"
+      },
+      "organization": {
+        "action": "review"
+      }
+    },
+    "metadata_field_rules": {
+      "doc": "generated_document_id",
+      "Date": "year_only",
+      "index_u": "keep",
+      "who": "keep",
+      "code": "pseudonymize_person",
+      "start": "keep",
+      "end": "keep",
+      "w_id": "generated_token_id",
+      "lem": "keep",
+      "POS": "keep",
+      "_unnamed_after_lem": "keep",
+      "speaker": "pseudonymize_person",
+      "speaker_name": "pseudonymize_person",
+      "participant": "pseudonymize_person",
+      "participant_name": "pseudonymize_person",
+      "interviewee": "pseudonymize_person",
+      "interviewer": "pseudonymize_person",
+      "name": "pseudonymize_person",
+      "email": "mask",
+      "phone": "mask",
+      "address": "mask",
+      "filename": "generated_document_id",
+      "file": "generated_document_id"
+    },
+    "token_mask_continuation": "[REDACTED_CONT]",
+    "mask_lemma_for_redacted_tokens": true,
+    "mask_part_of_speech_for_redacted_tokens": false,
+    "output_filename_pattern": "document_{index:04d}"
+  },
+  "categorization": {
+    "case_sensitive": false,
+    "matching": "contains",
+    "first_match_wins": true,
+    "unmatched": "Unmatched",
+    "categories": [
+      {
+        "name": "INTERVIEW",
+        "any": [
+          "entretien",
+          "interview"
+        ],
+        "all": [],
+        "exclude": [
+          "entretien annulé"
+        ]
+      },
+      {
+        "name": "GREETING",
+        "any": [
+          "bonjour",
+          "bonsoir",
+          "salut"
+        ],
+        "all": [],
+        "exclude": []
+      },
+      {
+        "name": "HESITATION",
+        "any": [
+          "euh",
+          "heu",
+          "hum"
+        ],
+        "all": [],
+        "exclude": []
+      }
+    ]
+  }
+}
